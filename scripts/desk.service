@@ -1,0 +1,21 @@
+[Unit]
+Description=BTC decision desk (Hyperliquid perp, Telegram)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/trader
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=/opt/trader/.env
+ExecStart=/opt/trader/.venv/bin/desk live
+Restart=always
+RestartSec=10
+# Never give up: a 24/7 process on a free VM must come back after any error.
+StartLimitIntervalSec=0
+StandardOutput=append:/opt/trader/logs/live.log
+StandardError=append:/opt/trader/logs/live.log
+
+[Install]
+WantedBy=multi-user.target

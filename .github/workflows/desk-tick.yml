@@ -1,0 +1,44 @@
+name: desk-tick
+
+# BTC decision desk, one stateless cycle every 5 minutes.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desk-tick
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: install
+        run: pip install -e .
+
+      - name: run one cycle
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: desk tick --model model.json --ledger state/ledger.json
+
+      - name: save state
+        run: |
+          date -u +%s > state/heartbeat.txt
+          git config user.name "desk-bot"
+          git config user.email "desk-bot@users.noreply.github.com"
+          git add state/ledger.json state/heartbeat.txt
+          git commit -m "chore(state): tick ${GITHUB_RUN_ID}" || echo "nothing to commit"
+          git push

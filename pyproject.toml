@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "desk"
+version = "0.1.0"
+description = "BTC intraday decision desk for Hyperliquid: probabilities, timing, risk-sized signals"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "pyarrow>=15",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+research = ["scikit-learn>=1.4", "lightgbm>=4.3"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.scripts]
+desk = "desk.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

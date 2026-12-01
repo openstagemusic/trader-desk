@@ -37,6 +37,11 @@ def _get(path: str, params: dict, retries: int = 5, base: str = FAPI) -> list:
         except Exception as exc:  # noqa: BLE001 - network layer
             last = exc
             time.sleep(1.5 * (attempt + 1))
+    resp = _session.get(base + path, params=params, timeout=20)
+    if resp.status_code != 200:
+        raise RuntimeError(
+            f"Binance request failed: {path} status={resp.status_code} body={(resp.text or '')[:200]!r} {params}"
+        )
     raise RuntimeError(f"Binance request failed: {path} {params}") from last
 
 

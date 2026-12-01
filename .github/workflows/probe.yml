@@ -1,0 +1,21 @@
+name: probe
+on: { workflow_dispatch: }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: reachability from this runner
+        run: |
+          for url in \
+            "https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&limit=1" \
+            "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=5m&limit=1" \
+            "https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=5m&limit=1" \
+            "https://data-api.binance.vision/fapi/v1/klines?symbol=BTCUSDT&interval=5m&limit=1" \
+            "https://api.binance.us/api/v3/klines?symbol=BTCUSDT&interval=5m&limit=1" \
+            "https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&limit=1"; do
+            printf '%s -> ' "$url"
+            curl -s -o /dev/null -w '%{http_code}\n' "$url"
+          done
+          printf 'hyperliquid -> '
+          curl -s -o /dev/null -w '%{http_code}\n' -X POST https://api.hyperliquid.xyz/info \
+            -H 'Content-Type: application/json' -d '{"type":"candleSnapshot","req":{"coin":"BTC","interval":"5m","startTime":0,"endTime":9999999999999}}'
